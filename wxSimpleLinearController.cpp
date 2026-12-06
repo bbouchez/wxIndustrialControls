@@ -17,6 +17,11 @@
  - m_Font default initialization to wxSMALL_FONT. When m_Font is not initialized, the class
    crashes under Linux (it works under Windows because it is set the 0 by default)
  - changed ProcessCommand() to ProcessEvents()
+
+ Dec,5,2026
+ - removed some old comments in italian
+ - added test to avoid refresh if new value is the same as the current one
+ - added clip function to SetValue method
 */
 
 #ifndef WX_PRECOMP
@@ -140,23 +145,22 @@ void wxSimpleLinearController::OnPaint(wxPaintEvent &WXUNUSED(event))
 
 void wxSimpleLinearController::OnMouse(wxMouseEvent& event)
 {
-	if (m_nStato == 0 && event.Entering())	//dentro nel controllo
+	if (m_nStato == 0 && event.Entering())
 		m_nStato = 1 ;
-	else if (m_nStato >= 1 && event.Leaving())	//fuori dal controllo
+	else if (m_nStato >= 1 && event.Leaving())
 		m_nStato = 0 ;
-	else if (m_nStato == 1 && event.LeftDown())	//click o inizio trascinamento
+	else if (m_nStato == 1 && event.LeftDown())
 	{
-//		wxLogTrace("Mouse Premuto") ;
 		m_nStato = 2 ;
 		m_mousePosition = event.GetPosition();
 		DrawPosition() ;
 	}
-	else if (m_nStato == 2 && event.LeftIsDown())	//trascinamento
+	else if (m_nStato == 2 && event.LeftIsDown())
 	{
 		m_mousePosition = event.GetPosition();
 		DrawPosition() ;
 	}
-	else if (m_nStato == 2 && event.LeftUp())	//fine trascinamento o rilascio click
+	else if (m_nStato == 2 && event.LeftUp())
 	{
 		m_nStato = 1 ;
 	}
@@ -213,6 +217,13 @@ void wxSimpleLinearController::SetValue(int val)
 {
 	int w,h;
 	double coeff;
+
+	// Clip to valid range
+	if (val > m_nMax) val = m_nMax;
+	if (val < m_nMin) val = m_nMin;
+
+	// Avoid redraw if new value is the same as the current one
+	if (val == m_nRealVal) return;
 
 	GetClientSize(&w,&h);
 
